@@ -169,37 +169,6 @@ class Supervision_Train(pl.LightningModule):
 
         return self.config.train_loader
 
-    def val_dataloader(self):
-
-        return self.config.val_loader
-
-
-# training
-def main():
-    args = get_args()
-    config = py2cfg(args.config_path)
-    seed_everything(42)
-    checkpoint_callback = ModelCheckpoint(save_top_k=config.save_top_k, monitor=config.monitor,
-                                          save_last=config.save_last, mode=config.monitor_mode,
-                                          dirpath=config.weights_path,
-                                          filename=config.weights_name
-                                        )
-    logger = CSVLogger('lightning_logs', name=config.log_name)
-
-    model = Supervision_Train(config)
-
-
-    if config.pretrained_ckpt_path:
-        model = Supervision_Train.load_from_checkpoint(config.pretrained_ckpt_path, config=config)
-
-    trainer = pl.Trainer(devices=config.gpus, max_epochs=config.max_epoch, accelerator='gpu',
-                         check_val_every_n_epoch=config.check_val_every_n_epoch,
-                         callbacks=[checkpoint_callback], strategy='auto',
-                         logger=logger)
-
-    trainer.fit(model=model, ckpt_path=config.resume_ckpt_path)
-
-
 
 if __name__ == "__main__":
    main()
