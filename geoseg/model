@@ -6,18 +6,14 @@ import timm
 
 ###########################
 
-pretrained_cfg = timm.models.create_model('convnext_tiny.in12k_ft_in1k_384').default_cfg # 新加
-pretrained_cfg['file'] = r"./pretrain_weights/convnext_tiny_22k_1k_384.pth" # 新加
-
-
 class Model(nn.Module):
     def __init__(self,
-                 decode_channels=96,
-                 dropout=0.1,
-                 backbone_name="convnext_tiny.in12k_ft_in1k_384",
+                 decode_channels,
+                 dropout,
+                 backbone_name,
                  pretrained=True,
-                 window_size=8,
-                 num_classes=6,
+                 window_size,
+                 num_classes,
                  ):
         super().__init__()
         self.backbone = timm.create_model(model_name=backbone_name, features_only=True,pretrained=pretrained, output_stride=32, out_indices=(0, 1, 2,3),
@@ -25,7 +21,6 @@ class Model(nn.Module):
        
 
         self.segmentation_head = nn.Conv2d(decode_channels*15, num_classes, kernel_size=1)
-        
 
     def forward(self, x,imagename=None):
 
@@ -34,8 +29,6 @@ class Model(nn.Module):
         h, w = x.size()[-2:]
 
         res1,res2,res3,res4 = self.backbone(x)
-
-        res = self.segmentation_head(res4)  #torch.Size([4, 6, 256, 256])
-        out = F.interpolate(res, size=(h, w), mode='bilinear', align_corners=False)
+        out = F.interpolate(res4, size=(h, w), mode='bilinear', align_corners=False)
         
         return out
